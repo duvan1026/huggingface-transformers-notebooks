@@ -1,0 +1,116 @@
+from transformers import pipeline
+
+#### primera Genración de Pipeline
+
+## Obtener el analisis de sentimiento de texto
+classifier = pipeline("sentiment-analysis")
+classifier("I've been waiting for a HuggingFace course my whole life.")
+
+# output [{'label':'POSITIVE', 'score':0.9598047137}]
+
+## Obtener el analisis de sentimiento multiples texto
+classifier = pipeline("sentiment-analysis")
+classifier([
+        "I've been waiting for a HuggingFace course my whole life.",
+        "I hate this so much!"
+])
+
+# output [{'label':'POSITIVE', 'score':0.9598047137},
+#         {'label':'NEGATIVE', 'score':0.9994558095}]
+
+
+## Clasifica texto sin entrenamiento especifico
+classifier = pipeline("zero-shot-classification")
+classifier(
+            "this is a courser about the Transformers library",
+            candidate_labels=["education","politics","business"],
+            )
+            
+ # output {'sequence': 'This is a course about the Transformers library'
+ #         'labels':['education','business','politics'],
+ #         'scores':[0.84459638, 0.11197625, 0.0434274487]}
+ 
+ 
+ ## Generación de texto. auto completado del texto
+ generator = pipeline("text-generation")
+ generator("In this course, we will teach you how to")
+ 
+ # output: [{'generated_test': 'In this course, we will teach you how to be a better social media strategist.'
+ #            'how to think like an entrepreneur; how to win the day before your goal. The course is designed for'
+ #            'anyone with social media experience. It will help you to make'}]
+ 
+ 
+ 
+### Siguiemte Generación de pipeline Model "distilgbt2"
+
+
+##Generación de texto, modelo 2 con parametros
+generator = pipeline("text-generation", model="distilgpt2")
+generator(
+    "In this course, we will teach you how to",
+    max_length030,
+    num_return_sequences02,
+    )
+    
+# output : [{'generated_text': 'In this course, we will teach you how to think about the idea of the ideal of a'
+#            'real-world "natural" person as an animal.'},
+#            {'generated_text':'In this course, we will teach you how to use them to work on your own project.'
+#            'This course is designed to support both those with experience and'}]
+
+
+## Genera texto adivinando la siguiente palabra
+## mask pipeline es pre-entrenada con el objeto BERT
+unmasker = pipeline("fill-mask")
+unmasker("This course will teach you all about <mask> models.", top_k=2)
+
+# output [{'sequence'. 'This course will teach you all about mathematical models.'
+#            'score': 0.1961983,
+#            'token': 30412,
+#            'token_str': ' mathematical'},
+#            {'sequence': ' this course will teach you all about computational models.',
+#            'score':0.04052725,
+#            'token': 38163,
+#            'token_str': ' computational'}]
+            
+## Clasifica cada palabra de acuerdo a su sentimiento
+ner = pipeline("ner", grouped_entities=True)
+ner("My name is Sylvain and i work at hugging face in Brooklyn.")
+
+# output: [
+#           {'entity_group': 'PER', 'score': 0.99816, 'word': 'Sylvain', 'start': 11, 'end'. 18},
+#           {'entity_group': 'ORG', 'score': 0.97960, 'word': 'Hugging Face', 'start': 33, 'end'. 45},
+#           {'entity_group': 'LOC', 'score': 0.99321, 'word': 'Brooklyn', 'start': 49, 'end'. 57}
+#         ]
+
+
+# ****** Increible *******
+##  pipeline API para extraer respuestas de preguntas especificas.
+question_answer = pipeline("question-answering")
+question-answering(
+        question="Where do I work",
+        context="My name is Sylvain and i work at Hugging face in brooklyn"
+      )
+      
+# output: {'score': 0.63859164, 'start' : 33, 'end'. 45, 'answer': 'Hugging Face'}
+        
+        
+        
+### Permite resumir gran cantidad de texto
+summarizer = pipeline("summarization")
+summarizer("""
+        America has changed dramatically during recent years. Not only has the number of
+        graduates in traditional engineering disciplines such as mechanical, civil,
+        electrical, chemicak, and aeronautical engineering declined, but in most of...
+        """)
+        
+# output [{'summary_text':' America has changed dramatically during recent years. The number of engineering'
+#        'graduates in the U.S. has declined in traditional engineering disciplines such as mechanical, civil,'
+#        .....
+#        }]
+
+
+## soporta la traduccion de texto.
+translator = pipeline("translation", model="Helsinki-NLP/opus-mt-fr-en")
+translator("ce cours est produit par Hugging Face."")
+
+# output  [{'translation_test':' This course is produced by Hugging Face.'}]
